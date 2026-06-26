@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Harian Karu – JTS Garment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F0F2F5; min-height: 100vh; padding: 16px; }
+
+  header {
+    background: linear-gradient(135deg, #1B4F72, #2E86AB);
+    color: #fff; border-radius: 16px; padding: 20px 24px;
+    margin-bottom: 20px; display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  header .logo { font-size: 11px; opacity: .75; letter-spacing: 1.5px; text-transform: uppercase; }
+  header h1 { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  header .date-badge {
+    background: rgba(255,255,255,.18); border-radius: 8px;
+    padding: 6px 14px; font-size: 14px; font-weight: 600; white-space: nowrap;
+  }
+
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .meta-row input, .meta-row select {
+    width: 100%; padding: 10px 14px; border: 1.5px solid #D5DBE5;
+    border-radius: 10px; font-size: 14px; background: #fff; outline: none; transition: border-color .2s;
+  }
+  .meta-row input:focus, .meta-row select:focus { border-color: #2E86AB; }
+
+  /* JAM ROW — 3 kolom */
+  .jam-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .jam-row input, .jam-row select {
+    width: 100%; padding: 10px 14px; border: 1.5px solid #D5DBE5;
+    border-radius: 10px; font-size: 14px; background: #fff; outline: none; transition: border-color .2s;
+  }
+  .jam-row input:focus { border-color: #2E86AB; }
+  .jam-row label { font-size: 11px; color: #7F8C9A; font-weight: 600; margin-bottom: 4px; display: block; }
+  .jam-field { display: flex; flex-direction: column; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: #7F8C9A; margin-bottom: 10px; padding-left: 4px;
+  }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+  .card {
+    background: #fff; border-radius: 14px; padding: 16px 18px;
+    border-left: 5px solid var(--accent);
+    box-shadow: 0 1px 6px rgba(0,0,0,.07); transition: box-shadow .2s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.11); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-title { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+  .card-badge {
+    font-size: 11px; font-weight: 600;
+    background: var(--badge-bg); color: var(--accent);
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .card-sub { font-size: 11px; color: #7F8C9A; margin-bottom: 8px; }
+
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 11px; color: #7F8C9A; font-weight: 600; letter-spacing: .5px; }
+  .input-group input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid #E2E8F0;
+    border-radius: 8px; font-size: 15px; font-weight: 600; color: #1a1a2e;
+    outline: none; transition: border-color .2s; background: #FAFBFC;
+  }
+  .input-group input:focus { border-color: var(--accent); background: #fff; }
+
+  .progress-bar-wrap { margin-top: 10px; background: #EEF1F5; border-radius: 6px; height: 7px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 6px; background: var(--accent); transition: width .4s ease; width: 0%; }
+  .progress-label { font-size: 11px; color: #7F8C9A; margin-top: 4px; text-align: right; }
+
+  .finishing-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+  .kendala-wrap { background: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.07); }
+  .kendala-wrap textarea {
+    width: 100%; border: 1.5px solid #E2E8F0; border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; font-family: inherit;
+    resize: vertical; min-height: 72px; outline: none;
+    background: #FAFBFC; color: #1a1a2e; transition: border-color .2s;
+  }
+  .kendala-wrap textarea:focus { border-color: #2E86AB; background: #fff; }
+
+  .summary-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .summary-chip {
+    background: #fff; border-radius: 10px; padding: 10px 16px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    color: #1a1a2e; flex: 1; min-width: 120px; text-align: center;
+  }
+  .summary-chip span { display: block; font-size: 11px; color: #7F8C9A; font-weight: 500; margin-bottom: 2px; }
+
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .btn-generate {
+    padding: 15px; background: linear-gradient(135deg, #1B4F72, #2E86AB);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .2s, transform .1s;
+  }
+  .btn-generate:hover { opacity: .92; }
+  .btn-generate:active { transform: scale(.98); }
+  .btn-submit {
+    padding: 15px; background: linear-gradient(135deg, #1A7A4A, #27AE60);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .2s, transform .1s;
+  }
+  .btn-submit:hover { opacity: .92; }
+  .btn-submit:active { transform: scale(.98); }
+  .btn-submit:disabled { background: #95A5A6; cursor: not-allowed; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #2E7D32; color: #fff; padding: 12px 24px;
+    border-radius: 10px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2); z-index: 999;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .result-box { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.07); display: none; }
+  .result-box.show { display: block; }
+  .result-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .result-title { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+  .btn-copy {
+    padding: 7px 18px; background: #E8F5E9; color: #2E7D32;
+    border: none; border-radius: 8px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: background .2s;
+  }
+  .btn-copy:hover { background: #C8E6C9; }
+  .btn-copy.copied { background: #2E7D32; color: #fff; }
+  .result-text {
+    white-space: pre-wrap; font-family: 'Courier New', monospace;
+    font-size: 13px; line-height: 1.65; color: #2C3E50;
+    background: #F8FAFC; border-radius: 8px; padding: 14px 16px;
+    border: 1px solid #E2E8F0; max-height: 480px; overflow-y: auto;
+  }
+
+  /* Config panel */
+  .config-panel {
+    background: #FFF8E1; border: 1.5px dashed #F9A825;
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+  }
+  .config-panel summary { font-size: 13px; font-weight: 700; color: #E65100; cursor: pointer; }
+  .config-panel input {
+    width: 100%; margin-top: 10px; padding: 9px 12px;
+    border: 1.5px solid #FFE082; border-radius: 8px; font-size: 13px;
+    font-family: monospace; background: #fff; outline: none;
+  }
+  .config-panel input:focus { border-color: #F9A825; }
+  .config-panel .hint { font-size: 11px; color: #7F8C9A; margin-top: 6px; }
+
+  @media (max-width: 480px) {
+    .meta-row, .jam-row, .btn-row { grid-template-columns: 1fr; }
+    .cards, .finishing-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">JTS Garment · Laporan Produksi</div>
+    <h1>📋 Form Laporan Harian Karu</h1>
+  </div>
+  <div class="date-badge" id="headerDate"></div>
+</header>
+
+<!-- CONFIG APPS SCRIPT URL -->
+<details class="config-panel">
+  <summary>⚙️ Setting URL Google Sheets (klik untuk buka)</summary>
+  <input type="text" id="appsScriptUrl" placeholder="Paste URL Apps Script Web App di sini..." />
+  <div class="hint">Dapatkan URL dari: Google Sheets → Extensions → Apps Script → Deploy → Manage deployments → copy Web App URL</div>
+</details>
+
+<!-- META -->
+<div class="meta-row">
+  <input type="text" id="namaKaru" placeholder="👤 Nama Karu / PIC" />
+  <input type="date" id="tglLaporan" />
+</div>
+<div class="jam-row">
+  <div class="jam-field">
+    <label>SHIFT</label>
+    <select id="shiftSelect">
+      <option value="">-- Pilih --</option>
+      <option value="1">Shift 1</option>
+      <option value="2">Shift 2</option>
+      <option value="Lembur">Lembur</option>
+    </select>
+  </div>
+  <div class="jam-field">
+    <label>JAM REGULER</label>
+    <input type="text" id="jamReguler" placeholder="cth: 07:00 – 16:00" />
+  </div>
+  <div class="jam-field">
+    <label>JAM LEMBUR</label>
+    <input type="text" id="jamLembur" placeholder="cth: 16:00 – 19:00 (isi jika ada)" />
+  </div>
+</div>
+
+<!-- PRODUKSI -->
+<div class="section-label">🏭 Line Produksi</div>
+<div class="cards" id="produksiCards"></div>
+
+<!-- FINISHING -->
+<div class="section-label">✂️ Finishing</div>
+<div class="finishing-cards" id="finishingCards"></div>
+
+<!-- KENDALA -->
+<div class="kendala-wrap">
+  <div class="section-label" style="margin-bottom:10px">⚠️ Kendala / Catatan</div>
+  <textarea id="kendala" placeholder="Tulis kendala jika ada, atau kosongkan jika tidak ada..."></textarea>
+</div>
+
+<!-- SUMMARY -->
+<div class="summary-row" id="summaryRow"></div>
+
+<!-- TOMBOL -->
+<div class="btn-row">
+  <button class="btn-generate" onclick="generateLaporan()">⚡ Generate Teks WA</button>
+  <button class="btn-submit" id="btnSubmit" onclick="submitKeSheet()">📤 Submit ke Sheet</button>
+</div>
+
+<!-- RESULT WA -->
+<div class="result-box" id="resultBox">
+  <div class="result-header">
+    <div class="result-title">📱 Teks Laporan WhatsApp</div>
+    <button class="btn-copy" id="btnCopy" onclick="copyText()">📋 Copy</button>
+  </div>
+  <div class="result-text" id="resultText"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const LINES = [
+  { id:'bamboo',  name:'BAMBOO',     target:800,  accent:'#27AE60', badgeBg:'#E8F8F0', icon:'🟢' },
+  { id:'eco',     name:'ECO HANDLE', target:600,  accent:'#8E44AD', badgeBg:'#F5EEF8', icon:'🟣' },
+  { id:'nano',    name:'NANO',       target:600,  accent:'#E67E22', badgeBg:'#FEF5EC', icon:'🟠' },
+  { id:'allsize', name:'ALLSIZE',    target:500,  accent:'#2980B9', badgeBg:'#EBF5FB', icon:'🔵' },
+  { id:'perekat', name:'4 PEREKAT',  target:400,  accent:'#C0392B', badgeBg:'#FDEDEC', icon:'🔴' },
+  { id:'belly',   name:'BELLY BELT', target:450,  accent:'#F39C12', badgeBg:'#FEF9E7', icon:'🟡' },
+];
+
+const FINISHING = [
+  { id:'trimming', name:'TRIMMING', target:850, orang:4, accent:'#16A085', badgeBg:'#E8F8F5', icon:'✂️' },
+  { id:'qc',       name:'QC',       target:700, orang:5, accent:'#1A5276', badgeBg:'#EAF2FF', icon:'🔍' },
+  { id:'packing',  name:'PACKING',  target:700, orang:5, accent:'#784212', badgeBg:'#FDF2E9', icon:'📦' },
+];
+
+// Set hari ini
+const today = new Date();
+document.getElementById('tglLaporan').value = today.toISOString().split('T')[0];
+document.getElementById('headerDate').textContent = today.toLocaleDateString('id-ID',
+  { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+function makeCard(item, container) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.setProperty('--accent', item.accent);
+  card.style.setProperty('--badge-bg', item.badgeBg);
+  const sub = item.orang ? `<div class="card-sub">${item.orang} operator</div>` : '';
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="card-title">${item.icon} ${item.name}</div>
+      <div class="card-badge">Target: ${item.target.toLocaleString('id-ID')} pcs</div>
+    </div>
+    ${sub}
+    <div class="input-group">
+      <label>OUTPUT HARI INI (pcs)</label>
+      <input type="number" id="out_${item.id}" placeholder="0" min="0"
+        oninput="updateProgress('${item.id}',${item.target})" />
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="bar_${item.id}"></div>
+    </div>
+    <div class="progress-label" id="pct_${item.id}">0%</div>`;
+  container.appendChild(card);
+}
+
+LINES.forEach(l => makeCard(l, document.getElementById('produksiCards')));
+FINISHING.forEach(f => makeCard(f, document.getElementById('finishingCards')));
+
+function updateProgress(id, target) {
+  const val = parseFloat(document.getElementById('out_'+id).value) || 0;
+  const pct = Math.min((val/target)*100, 100);
+  document.getElementById('bar_'+id).style.width = pct+'%';
+  document.getElementById('pct_'+id).textContent = pct.toFixed(1)+'%';
+  updateSummary();
+}
+
+function updateSummary() {
+  const totalTarget = LINES.reduce((s,l)=>s+l.target, 0);
+  const totalOut    = LINES.reduce((s,l)=>s+(parseFloat(document.getElementById('out_'+l.id)?.value)||0),0);
+  const pct = totalTarget>0 ? ((totalOut/totalTarget)*100).toFixed(1):'0.0';
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-chip"><span>Total Target Produksi</span>${totalTarget.toLocaleString('id-ID')} pcs</div>
+    <div class="summary-chip"><span>Total Output</span>${totalOut.toLocaleString('id-ID')} pcs</div>
+    <div class="summary-chip"><span>Pencapaian</span>${pct}%</div>`;
+}
+updateSummary();
+
+function formatTgl(val) {
+  if (!val) return '-';
+  const [y,m,d] = val.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function buildData() {
+  return {
+    tanggal:  document.getElementById('tglLaporan').value,
+    shift:    document.getElementById('shiftSelect').value || '-',
+    jamReg:   document.getElementById('jamReguler').value.trim() || '-',
+    jamLem:   document.getElementById('jamLembur').value.trim() || '-',
+    karu:     document.getElementById('namaKaru').value.trim() || '-',
+    bamboo:   parseFloat(document.getElementById('out_bamboo').value)||0,
+    eco:      parseFloat(document.getElementById('out_eco').value)||0,
+    nano:     parseFloat(document.getElementById('out_nano').value)||0,
+    allsize:  parseFloat(document.getElementById('out_allsize').value)||0,
+    perekat:  parseFloat(document.getElementById('out_perekat').value)||0,
+    belly:    parseFloat(document.getElementById('out_belly').value)||0,
+    trimming: parseFloat(document.getElementById('out_trimming').value)||0,
+    qc:       parseFloat(document.getElementById('out_qc').value)||0,
+    packing:  parseFloat(document.getElementById('out_packing').value)||0,
+    kendala:  document.getElementById('kendala').value.trim() || 'Tidak ada kendala',
+  };
+}
+
+function generateLaporan() {
+  const d = buildData();
+  const totalTarget = LINES.reduce((s,l)=>s+l.target,0);
+  const totalOut    = d.bamboo+d.eco+d.nano+d.allsize+d.perekat+d.belly;
+  const pct         = ((totalOut/totalTarget)*100).toFixed(1);
+
+  const jamInfo = d.jamLem !== '-'
+    ? `⏰ Reguler  : ${d.jamReg} WIB\n⏰ Lembur   : ${d.jamLem} WIB`
+    : `⏰ Jam      : ${d.jamReg} WIB`;
+
+  function line(icon, name, out, target) {
+    const p = ((out/target)*100).toFixed(1);
+    const s = out>=target?'✅': out>=target*.8?'⚠️':'❌';
+    return `${s} ${name.padEnd(12)}: ${String(out).padStart(4)} / ${target} pcs (${p}%)`;
+  }
+
+  const result =
+`━━━━━━━━━━━━━━━━━━━━━━━━
+📋 *LAPORAN HARIAN PRODUKSI*
+*JTS Garment – ${formatTgl(d.tanggal)}*
+━━━━━━━━━━━━━━━━━━━━━━━━
+🔄 Shift    : ${d.shift}
+${jamInfo}
+👤 PIC/Karu : ${d.karu}
+━━━━━━━━━━━━━━━━━━━━━━━━
+🏭 *LINE PRODUKSI*
+${line('','BAMBOO',   d.bamboo,  800)}
+${line('','ECO HANDLE',d.eco,    600)}
+${line('','NANO',     d.nano,    600)}
+${line('','ALLSIZE',  d.allsize, 500)}
+${line('','4 PEREKAT',d.perekat, 400)}
+${line('','BELLY BELT',d.belly,  450)}
+─────────────────────────
+📊 Total Output : *${totalOut.toLocaleString('id-ID')} pcs*
+🎯 Total Target : ${totalTarget.toLocaleString('id-ID')} pcs
+📈 Pencapaian   : *${pct}%*
+━━━━━━━━━━━━━━━━━━━━━━━━
+✂️ *FINISHING*
+${line('','TRIMMING', d.trimming,850)}
+${line('','QC',       d.qc,      700)}
+${line('','PACKING',  d.packing, 700)}
+━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ *Kendala*
+${d.kendala}
+━━━━━━━━━━━━━━━━━━━━━━━━
+_Laporan Karu – JTS Garment_`;
+
+  document.getElementById('resultText').textContent = result;
+  const box = document.getElementById('resultBox');
+  box.classList.add('show');
+  document.getElementById('btnCopy').textContent = '📋 Copy';
+  document.getElementById('btnCopy').classList.remove('copied');
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+async function submitKeSheet() {
+  const url = document.getElementById('appsScriptUrl').value.trim();
+  if (!url) {
+    showToast('⚠️ Isi dulu URL Apps Script di bagian Setting!', '#E65100');
+    return;
+  }
+  const btn = document.getElementById('btnSubmit');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mengirim...';
+
+  const d = buildData();
+  // Kirim sebagai payload JSON via no-cors (Apps Script doPost)
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tanggal:  d.tanggal,
+        shift:    d.shift,
+        jamReg:   d.jamReg,
+        jamLem:   d.jamLem,
+        karu:     d.karu,
+        bamboo:   d.bamboo,
+        eco:      d.eco,
+        nano:     d.nano,
+        allsize:  d.allsize,
+        perekat:  d.perekat,
+        belly:    d.belly,
+        trimming: d.trimming,
+        qc:       d.qc,
+        packing:  d.packing,
+        kendala:  d.kendala,
+      })
+    });
+    showToast('✅ Data berhasil dikirim ke Google Sheets!', '#2E7D32');
+  } catch(err) {
+    showToast('❌ Gagal kirim: ' + err.message, '#C0392B');
+  }
+  btn.disabled = false;
+  btn.textContent = '📤 Submit ke Sheet';
+}
+
+function showToast(msg, color='#2E7D32') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+function copyText() {
+  const text = document.getElementById('resultText').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('btnCopy');
+    btn.textContent = '✅ Tersalin!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 Copy'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+</script>
+</body>
+</html>
